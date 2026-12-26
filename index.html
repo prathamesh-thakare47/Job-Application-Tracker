@@ -248,14 +248,32 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "job_tracker_apps_v1";
-    const defaultApps = [
-      { id: 1, company: "TCS", role: "Data Analyst", location: "Pune", date: "2026-01-12", source: "LinkedIn", status: "Interview" },
-      { id: 2, company: "Infosys", role: "Business Analyst", location: "Bengaluru", date: "2026-01-18", source: "Naukri", status: "Applied" },
-      { id: 3, company: "Wipro", role: "SQL Developer", location: "Hyderabad", date: "2026-01-22", source: "Company Portal", status: "Offer" },
-      { id: 4, company: "Accenture", role: "Junior Data Analyst", location: "Mumbai", date: "2026-01-27", source: "LinkedIn", status: "Rejected" },
-      { id: 5, company: "Capgemini", role: "Power BI Developer", location: "Pune", date: "2026-02-02", source: "Referral", status: "Applied" }
+    const STORAGE_KEY = "job_tracker_apps_v2";
+    const companies = [
+      "TCS", "Infosys", "Wipro", "Accenture", "Capgemini", "Cognizant", "HCLTech", "Tech Mahindra",
+      "IBM", "Deloitte", "EY", "KPMG", "PwC", "Amazon", "Flipkart", "Zoho", "Freshworks",
+      "Swiggy", "Zomato", "PhonePe", "Paytm", "Razorpay", "HDFC Bank", "ICICI Bank", "Bajaj Finserv"
     ];
+    const roles = [
+      "Data Analyst", "Business Analyst", "SQL Developer", "Power BI Developer",
+      "Junior Data Analyst", "Reporting Analyst", "BI Analyst", "Data Engineer Intern"
+    ];
+    const locations = ["Pune", "Bengaluru", "Mumbai", "Hyderabad", "Chennai", "Noida", "Gurugram", "Remote"];
+    const sources = ["LinkedIn", "Naukri", "Company Portal", "Referral", "Indeed"];
+    const statuses = ["Applied", "Applied", "Applied", "Interview", "Offer", "Rejected"];
+
+    const defaultApps = Array.from({ length: 100 }, (_, i) => {
+      const d = new Date(2026, 0, 1 + (i % 90));
+      return {
+        id: i + 1,
+        company: companies[i % companies.length],
+        role: roles[(i * 3) % roles.length],
+        location: locations[(i * 5) % locations.length],
+        date: d.toISOString().slice(0, 10),
+        source: sources[i % sources.length],
+        status: statuses[(i * 7) % statuses.length]
+      };
+    });
 
     let apps = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultApps;
     let chart = null;
