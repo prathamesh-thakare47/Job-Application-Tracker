@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Application Tracker</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --blue: #3b82f6;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    header h1 { font-size: 1.6rem; font-weight: 700; }
+    header p { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
+    .btn {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-secondary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--red);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 4px 10px;
+      font-size: 0.78rem;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .kpi-label { color: var(--muted); font-size: 0.85rem; margin-bottom: 6px; }
+    .kpi-value { font-size: 1.75rem; font-weight: 700; }
+    .text-blue { color: var(--blue); }
+    .text-amber { color: var(--amber); }
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card h2 { font-size: 1.05rem; margin-bottom: 14px; font-weight: 600; }
+    form .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 560px) { form .row { grid-template-columns: 1fr; } }
+    input, select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.88rem;
+    }
+    .chart-wrap { position: relative; height: 220px; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .toolbar-left { display: flex; gap: 10px; flex-wrap: wrap; }
+    .toolbar input, .toolbar select { width: auto; min-width: 170px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .pill-Applied { background: rgba(59, 130, 246, 0.16); color: #60a5fa; }
+    .pill-Interview { background: rgba(245, 158, 11, 0.16); color: var(--amber); }
+    .pill-Offer { background: rgba(34, 197, 94, 0.16); color: var(--green); }
+    .pill-Rejected { background: rgba(239, 68, 68, 0.16); color: var(--red); }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Job Application Tracker</h1>
+        <p>Track applications, interviews, offers, and analytics — saved locally in your browser with CSV export</p>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary" onclick="exportCSV()">Export CSV</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Total Applications</div>
+        <div class="kpi-value text-blue" id="kpi-total">0</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Interviews</div>
+        <div class="kpi-value text-amber" id="kpi-interview">0</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Offers</div>
+        <div class="kpi-value text-green" id="kpi-offer">0</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Rejected</div>
+        <div class="kpi-value text-red" id="kpi-rejected">0</div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>Add New Application</h2>
+        <form id="app-form">
+          <div class="row">
+            <input id="company" placeholder="Company Name *" required />
+            <input id="role" placeholder="Job Role / Title *" required />
+          </div>
+          <div class="row">
+            <input id="location" placeholder="Location (e.g., Pune / Remote)" />
+            <select id="status">
+              <option value="Applied">Applied</option>
+              <option value="Interview">Interview</option>
+              <option value="Offer">Offer</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+          <div class="row">
+            <input id="date" type="date" />
+            <input id="source" placeholder="Source (e.g., LinkedIn, Naukri)" />
+          </div>
+          <button type="submit" class="btn" style="width:100%; margin-top:4px;">+ Add Application</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Application Status Breakdown</h2>
+        <div class="chart-wrap"><canvas id="statusChart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="toolbar">
+        <h2 style="margin:0;">Applications</h2>
+        <div class="toolbar-left">
+          <input id="search" placeholder="Search company or role..." oninput="render()" />
+          <select id="filter-status" onchange="render()">
+            <option value="All">All Statuses</option>
+            <option value="Applied">Applied</option>
+            <option value="Interview">Interview</option>
+            <option value="Offer">Offer</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Company</th>
+              <th>Role</th>
+              <th>Location</th>
+              <th>Date</th>
+              <th>Source</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      Job Application Tracker · Web Dashboard (Vercel Edition) — Full Streamlit + MySQL source code available in the GitHub repository.
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "job_tracker_apps_v1";
+    const defaultApps = [
+      { id: 1, company: "TCS", role: "Data Analyst", location: "Pune", date: "2026-01-12", source: "LinkedIn", status: "Interview" },
+      { id: 2, company: "Infosys", role: "Business Analyst", location: "Bengaluru", date: "2026-01-18", source: "Naukri", status: "Applied" },
+      { id: 3, company: "Wipro", role: "SQL Developer", location: "Hyderabad", date: "2026-01-22", source: "Company Portal", status: "Offer" },
+      { id: 4, company: "Accenture", role: "Junior Data Analyst", location: "Mumbai", date: "2026-01-27", source: "LinkedIn", status: "Rejected" },
+      { id: 5, company: "Capgemini", role: "Power BI Developer", location: "Pune", date: "2026-02-02", source: "Referral", status: "Applied" }
+    ];
+
+    let apps = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultApps;
+    let chart = null;
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(apps));
+    }
+
+    document.getElementById("date").valueAsDate = new Date();
+
+    document.getElementById("app-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      apps.unshift({
+        id: Date.now(),
+        company: document.getElementById("company").value.trim(),
+        role: document.getElementById("role").value.trim(),
+        location: document.getElementById("location").value.trim() || "—",
+        date: document.getElementById("date").value || new Date().toISOString().slice(0, 10),
+        source: document.getElementById("source").value.trim() || "Direct",
+        status: document.getElementById("status").value
+      });
+      save();
+      e.target.reset();
+      document.getElementById("date").valueAsDate = new Date();
+      render();
+    });
+
+    function removeApp(id) {
+      apps = apps.filter((a) => a.id !== id);
+      save();
+      render();
+    }
+
+    function updateStatus(id, status) {
+      const item = apps.find((a) => a.id === id);
+      if (item) { item.status = status; save(); render(); }
+    }
+
+    function exportCSV() {
+      const headers = ["Company", "Role", "Location", "Date", "Source", "Status"];
+      const rows = apps.map((a) => [a.company, a.role, a.location, a.date, a.source, a.status]
+        .map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "job_applications.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function render() {
+      const q = document.getElementById("search").value.toLowerCase();
+      const f = document.getElementById("filter-status").value;
+      const filtered = apps.filter((a) =>
+        (f === "All" || a.status === f) &&
+        (a.company.toLowerCase().includes(q) || a.role.toLowerCase().includes(q))
+      );
+
+      const counts = { Applied: 0, Interview: 0, Offer: 0, Rejected: 0 };
+      apps.forEach((a) => { if (counts[a.status] !== undefined) counts[a.status]++; });
+
+      document.getElementById("kpi-total").textContent = apps.length;
+      document.getElementById("kpi-interview").textContent = counts.Interview;
+      document.getElementById("kpi-offer").textContent = counts.Offer;
+      document.getElementById("kpi-rejected").textContent = counts.Rejected;
+
+      const tbody = document.getElementById("table-body");
+      tbody.innerHTML = filtered.length
+        ? filtered.map((a) => `
+          <tr>
+            <td><strong>${a.company}</strong></td>
+            <td>${a.role}</td>
+            <td>${a.location}</td>
+            <td>${a.date}</td>
+            <td>${a.source}</td>
+            <td>
+              <select class="pill pill-${a.status}" style="width:auto; padding:3px 8px;" onchange="updateStatus(${a.id}, this.value)">
+                ${["Applied", "Interview", "Offer", "Rejected"].map((s) =>
+                  `<option value="${s}" ${a.status === s ? "selected" : ""}>${s}</option>`
+                ).join("")}
+              </select>
+            </td>
+            <td><button class="btn btn-danger" onclick="removeApp(${a.id})">Delete</button></td>
+          </tr>
+        `).join("")
+        : `<tr><td colspan="7" style="color:var(--muted); text-align:center;">No applications match your filter.</td></tr>`;
+
+      const ctx = document.getElementById("statusChart");
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
+        type: "doughnut",
+        data: {
+          labels: Object.keys(counts),
+          datasets: [{
+            data: Object.values(counts),
+            backgroundColor: ["#3b82f6", "#f59e0b", "#22c55e", "#ef4444"]
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: "#cbd5e1" } } }
+        }
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
