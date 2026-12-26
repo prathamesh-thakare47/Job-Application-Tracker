@@ -151,7 +151,11 @@
         <h1>Job Application Tracker</h1>
         <p>Track applications, interviews, offers, and analytics — saved locally in your browser with CSV export</p>
       </div>
-      <div style="display:flex; gap:8px;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <label class="btn btn-secondary" style="cursor:pointer;">
+          Import CSV
+          <input type="file" id="csv-import" accept=".csv" style="display:none;" />
+        </label>
         <button class="btn btn-secondary" onclick="exportCSV()">Export CSV</button>
       </div>
     </header>
@@ -277,12 +281,72 @@
       e.target.reset();
       document.getElementById("date").valueAsDate = new Date();
       render();
+
+    document.getElementById("csv-import").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const lines = ev.target.result.trim().split(/\r?\n/).filter(Boolean);
+        if (lines.length < 2) return;
+        const parseRow = (line) => line.split(",").map((v) => v.trim().replace(/^"|"$/g, ""));
+        const headers = parseRow(lines[0]).map((h) => h.toLowerCase());
+        const imported = lines.slice(1).map((line, i) => {
+          const vals = parseRow(line);
+          const get = (k) => vals[headers.indexOf(k)] || "";
+          const status = get("status");
+          return {
+            id: Date.now() + i,
+            company: get("company") || vals[0] || "Unknown",
+            role: get("role") || vals[1] || "—",
+            location: get("location") || vals[2] || "—",
+            date: get("date") || vals[3] || new Date().toISOString().slice(0, 10),
+            source: get("source") || vals[4] || "CSV",
+            status: ["Applied", "Interview", "Offer", "Rejected"].includes(status) ? status : "Applied"
+          };
+        });
+        apps = [...imported, ...apps];
+        save();
+        render();
+      };
+      reader.readAsText(file);
+    });
     });
 
     function removeApp(id) {
       apps = apps.filter((a) => a.id !== id);
       save();
       render();
+
+    document.getElementById("csv-import").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const lines = ev.target.result.trim().split(/\r?\n/).filter(Boolean);
+        if (lines.length < 2) return;
+        const parseRow = (line) => line.split(",").map((v) => v.trim().replace(/^"|"$/g, ""));
+        const headers = parseRow(lines[0]).map((h) => h.toLowerCase());
+        const imported = lines.slice(1).map((line, i) => {
+          const vals = parseRow(line);
+          const get = (k) => vals[headers.indexOf(k)] || "";
+          const status = get("status");
+          return {
+            id: Date.now() + i,
+            company: get("company") || vals[0] || "Unknown",
+            role: get("role") || vals[1] || "—",
+            location: get("location") || vals[2] || "—",
+            date: get("date") || vals[3] || new Date().toISOString().slice(0, 10),
+            source: get("source") || vals[4] || "CSV",
+            status: ["Applied", "Interview", "Offer", "Rejected"].includes(status) ? status : "Applied"
+          };
+        });
+        apps = [...imported, ...apps];
+        save();
+        render();
+      };
+      reader.readAsText(file);
+    });
     }
 
     function updateStatus(id, status) {
@@ -360,6 +424,36 @@
     }
 
     render();
+
+    document.getElementById("csv-import").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const lines = ev.target.result.trim().split(/\r?\n/).filter(Boolean);
+        if (lines.length < 2) return;
+        const parseRow = (line) => line.split(",").map((v) => v.trim().replace(/^"|"$/g, ""));
+        const headers = parseRow(lines[0]).map((h) => h.toLowerCase());
+        const imported = lines.slice(1).map((line, i) => {
+          const vals = parseRow(line);
+          const get = (k) => vals[headers.indexOf(k)] || "";
+          const status = get("status");
+          return {
+            id: Date.now() + i,
+            company: get("company") || vals[0] || "Unknown",
+            role: get("role") || vals[1] || "—",
+            location: get("location") || vals[2] || "—",
+            date: get("date") || vals[3] || new Date().toISOString().slice(0, 10),
+            source: get("source") || vals[4] || "CSV",
+            status: ["Applied", "Interview", "Offer", "Rejected"].includes(status) ? status : "Applied"
+          };
+        });
+        apps = [...imported, ...apps];
+        save();
+        render();
+      };
+      reader.readAsText(file);
+    });
   </script>
 </body>
 </html>
