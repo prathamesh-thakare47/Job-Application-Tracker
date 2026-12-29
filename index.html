@@ -253,32 +253,109 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "job_tracker_apps_v2";
-    const companies = [
-      "TCS", "Infosys", "Wipro", "Accenture", "Capgemini", "Cognizant", "HCLTech", "Tech Mahindra",
-      "IBM", "Deloitte", "EY", "KPMG", "PwC", "Amazon", "Flipkart", "Zoho", "Freshworks",
-      "Swiggy", "Zomato", "PhonePe", "Paytm", "Razorpay", "HDFC Bank", "ICICI Bank", "Bajaj Finserv"
+    const STORAGE_KEY = "job_tracker_apps_v3";
+    const defaultApps = [
+      { id: 1, company: "Mphasis", role: "Junior Data Analyst", location: "Thane", date: "01-09-2026", source: "Naukri", status: "Interview" },
+      { id: 2, company: "Zensar", role: "MIS Executive", location: "Nagpur", date: "02-09-2026", source: "Indeed", status: "Interview" },
+      { id: 3, company: "Tech Mahindra", role: "Junior Data Analyst", location: "Pune", date: "02-09-2026", source: "Indeed", status: "Offer" },
+      { id: 4, company: "HCL", role: "Data Analyst", location: "Pune", date: "03-09-2026", source: "Internshala", status: "Applied" },
+      { id: 5, company: "Deloitte", role: "Data Analyst", location: "Hyderabad", date: "03-09-2026", source: "Internshala", status: "Applied" },
+      { id: 6, company: "Sopra Steria", role: "SQL Developer", location: "Pune", date: "05-09-2026", source: "Naukri", status: "Rejected" },
+      { id: 7, company: "Birlasoft", role: "Python Developer", location: "Chennai", date: "06-09-2026", source: "LinkedIn", status: "Interview" },
+      { id: 8, company: "Accenture", role: "Python Developer", location: "Nashik", date: "08-09-2026", source: "Internshala", status: "Interview" },
+      { id: 9, company: "HCL", role: "SQL Developer", location: "Mumbai", date: "09-09-2026", source: "Company Website", status: "Interview" },
+      { id: 10, company: "Accenture", role: "SQL Developer", location: "Mumbai", date: "09-09-2026", source: "LinkedIn", status: "Rejected" },
+      { id: 11, company: "Cybage", role: "SQL Developer", location: "Thane", date: "10-09-2026", source: "Naukri", status: "Rejected" },
+      { id: 12, company: "LTIMindtree", role: "SQL Developer", location: "Nashik", date: "11-09-2026", source: "Naukri", status: "Applied" },
+      { id: 13, company: "eClerx", role: "MIS Executive", location: "Mumbai", date: "13-09-2026", source: "Indeed", status: "Applied" },
+      { id: 14, company: "Capgemini", role: "Data Analyst", location: "Nagpur", date: "13-09-2026", source: "Company Website", status: "Rejected" },
+      { id: 15, company: "Tech Mahindra", role: "Python Developer", location: "Thane", date: "13-09-2026", source: "LinkedIn", status: "Rejected" },
+      { id: 16, company: "Birlasoft", role: "SQL Developer", location: "Nashik", date: "13-09-2026", source: "Company Website", status: "Applied" },
+      { id: 17, company: "Persistent Systems", role: "MIS Executive", location: "Pune", date: "14-09-2026", source: "Company Website", status: "Applied" },
+      { id: 18, company: "eClerx", role: "SQL Developer", location: "Chennai", date: "15-09-2026", source: "Indeed", status: "Interview" },
+      { id: 19, company: "Mphasis", role: "Junior Data Analyst", location: "Bangalore", date: "15-09-2026", source: "Internshala", status: "Applied" },
+      { id: 20, company: "Mphasis", role: "Data Analyst", location: "Thane", date: "16-09-2026", source: "LinkedIn", status: "Interview" },
+      { id: 21, company: "Capgemini", role: "Junior Data Analyst", location: "Bangalore", date: "17-09-2026", source: "Indeed", status: "Applied" },
+      { id: 22, company: "Persistent Systems", role: "MIS Executive", location: "Mumbai", date: "17-09-2026", source: "LinkedIn", status: "Interview" },
+      { id: 23, company: "Accenture", role: "Python Developer", location: "Thane", date: "17-09-2026", source: "Naukri", status: "Applied" },
+      { id: 24, company: "Tech Mahindra", role: "Data Analyst", location: "Pune", date: "17-09-2026", source: "Company Website", status: "Offer" },
+      { id: 25, company: "Cognizant", role: "MIS Executive", location: "Bangalore", date: "19-09-2026", source: "Internshala", status: "Interview" },
+      { id: 26, company: "Hexaware", role: "Python Developer", location: "Chennai", date: "20-09-2026", source: "LinkedIn", status: "Interview" },
+      { id: 27, company: "IBM", role: "Junior Data Analyst", location: "Bangalore", date: "21-09-2026", source: "Indeed", status: "Offer" },
+      { id: 28, company: "Accenture", role: "MIS Executive", location: "Nagpur", date: "23-09-2026", source: "LinkedIn", status: "Interview" },
+      { id: 29, company: "Sopra Steria", role: "Junior Data Analyst", location: "Nashik", date: "23-09-2026", source: "Naukri", status: "Applied" },
+      { id: 30, company: "Cybage", role: "MIS Executive", location: "Thane", date: "25-09-2026", source: "Indeed", status: "Rejected" },
+      { id: 31, company: "TCS", role: "MIS Executive", location: "Hyderabad", date: "29-09-2026", source: "Company Website", status: "Applied" },
+      { id: 32, company: "Cybage", role: "SQL Developer", location: "Nashik", date: "30-09-2026", source: "Indeed", status: "Applied" },
+      { id: 33, company: "TCS", role: "Data Analyst", location: "Pune", date: "01-10-2026", source: "LinkedIn", status: "Interview" },
+      { id: 34, company: "TCS", role: "SQL Developer", location: "Nashik", date: "01-10-2026", source: "Company Website", status: "Offer" },
+      { id: 35, company: "Infosys", role: "Data Analyst", location: "Mumbai", date: "02-10-2026", source: "Naukri", status: "Applied" },
+      { id: 36, company: "Wipro", role: "Python Developer", location: "Pune", date: "03-10-2026", source: "LinkedIn", status: "Rejected" },
+      { id: 37, company: "Wipro", role: "Python Developer", location: "Chennai", date: "03-10-2026", source: "Naukri", status: "Rejected" },
+      { id: 38, company: "Accenture", role: "Data Analyst", location: "Bangalore", date: "04-10-2026", source: "Indeed", status: "Offer" },
+      { id: 39, company: "Capgemini", role: "Junior Data Analyst", location: "Chennai", date: "04-10-2026", source: "Naukri", status: "Applied" },
+      { id: 40, company: "Capgemini", role: "SQL Developer", location: "Mumbai", date: "05-10-2026", source: "Naukri", status: "Applied" },
+      { id: 41, company: "Capgemini", role: "Python Developer", location: "Nagpur", date: "05-10-2026", source: "Internshala", status: "Rejected" },
+      { id: 42, company: "LTIMindtree", role: "MIS Executive", location: "Chennai", date: "05-10-2026", source: "Indeed", status: "Rejected" },
+      { id: 43, company: "Tech Mahindra", role: "Data Analyst", location: "Nashik", date: "06-10-2026", source: "LinkedIn", status: "Rejected" },
+      { id: 44, company: "Birlasoft", role: "Business Analyst", location: "Nashik", date: "06-10-2026", source: "Indeed", status: "Applied" },
+      { id: 45, company: "eClerx", role: "SQL Developer", location: "Nashik", date: "06-10-2026", source: "Indeed", status: "Offer" },
+      { id: 46, company: "Cognizant", role: "Business Analyst", location: "Pune", date: "07-10-2026", source: "Indeed", status: "Interview" },
+      { id: 47, company: "HCL", role: "Data Analyst", location: "Mumbai", date: "08-10-2026", source: "Naukri", status: "Applied" },
+      { id: 48, company: "HCL", role: "Junior Data Analyst", location: "Nashik", date: "08-10-2026", source: "Internshala", status: "Interview" },
+      { id: 49, company: "TCS", role: "MIS Executive", location: "Mumbai", date: "08-10-2026", source: "Indeed", status: "Interview" },
+      { id: 50, company: "Deloitte", role: "Data Analyst", location: "Pune", date: "09-10-2026", source: "LinkedIn", status: "Offer" },
+      { id: 51, company: "Cognizant", role: "Business Analyst", location: "Thane", date: "09-10-2026", source: "LinkedIn", status: "Offer" },
+      { id: 52, company: "IBM", role: "Python Developer", location: "Bangalore", date: "10-10-2026", source: "Indeed", status: "Applied" },
+      { id: 53, company: "Zensar", role: "Python Developer", location: "Mumbai", date: "12-10-2026", source: "Naukri", status: "Rejected" },
+      { id: 54, company: "Persistent Systems", role: "Data Analyst", location: "Hyderabad", date: "13-10-2026", source: "LinkedIn", status: "Interview" },
+      { id: 55, company: "eClerx", role: "Business Analyst", location: "Pune", date: "14-10-2026", source: "Naukri", status: "Applied" },
+      { id: 56, company: "TCS", role: "Data Analyst", location: "Chennai", date: "14-10-2026", source: "Internshala", status: "Applied" },
+      { id: 57, company: "Capgemini", role: "Data Analyst", location: "Pune", date: "16-10-2026", source: "Company Website", status: "Rejected" },
+      { id: 58, company: "Cybage", role: "MIS Executive", location: "Mumbai", date: "16-10-2026", source: "LinkedIn", status: "Interview" },
+      { id: 59, company: "Capgemini", role: "Python Developer", location: "Thane", date: "17-10-2026", source: "Internshala", status: "Offer" },
+      { id: 60, company: "Mphasis", role: "Python Developer", location: "Pune", date: "17-10-2026", source: "Naukri", status: "Interview" },
+      { id: 61, company: "KPIT Technologies", role: "SQL Developer", location: "Bangalore", date: "19-10-2026", source: "Company Website", status: "Applied" },
+      { id: 62, company: "Tech Mahindra", role: "MIS Executive", location: "Nashik", date: "20-10-2026", source: "Naukri", status: "Interview" },
+      { id: 63, company: "HCL", role: "Data Analyst", location: "Bangalore", date: "21-10-2026", source: "Indeed", status: "Rejected" },
+      { id: 64, company: "HCL", role: "SQL Developer", location: "Hyderabad", date: "21-10-2026", source: "Company Website", status: "Applied" },
+      { id: 65, company: "Tech Mahindra", role: "Data Analyst", location: "Nagpur", date: "22-10-2026", source: "Internshala", status: "Rejected" },
+      { id: 66, company: "KPIT Technologies", role: "MIS Executive", location: "Mumbai", date: "23-10-2026", source: "Indeed", status: "Applied" },
+      { id: 67, company: "eClerx", role: "Business Analyst", location: "Nagpur", date: "23-10-2026", source: "Indeed", status: "Rejected" },
+      { id: 68, company: "Deloitte", role: "Python Developer", location: "Chennai", date: "24-10-2026", source: "Internshala", status: "Rejected" },
+      { id: 69, company: "LTIMindtree", role: "Business Analyst", location: "Pune", date: "24-10-2026", source: "Company Website", status: "Applied" },
+      { id: 70, company: "Cybage", role: "SQL Developer", location: "Chennai", date: "25-10-2026", source: "Company Website", status: "Offer" },
+      { id: 71, company: "Birlasoft", role: "SQL Developer", location: "Thane", date: "25-10-2026", source: "LinkedIn", status: "Rejected" },
+      { id: 72, company: "Wipro", role: "Data Analyst", location: "Nashik", date: "26-10-2026", source: "Indeed", status: "Interview" },
+      { id: 73, company: "Tech Mahindra", role: "Junior Data Analyst", location: "Nashik", date: "26-10-2026", source: "Indeed", status: "Offer" },
+      { id: 74, company: "eClerx", role: "MIS Executive", location: "Chennai", date: "28-10-2026", source: "Indeed", status: "Applied" },
+      { id: 75, company: "Deloitte", role: "SQL Developer", location: "Nagpur", date: "29-10-2026", source: "Company Website", status: "Applied" },
+      { id: 76, company: "Persistent Systems", role: "Junior Data Analyst", location: "Mumbai", date: "29-10-2026", source: "LinkedIn", status: "Applied" },
+      { id: 77, company: "Wipro", role: "Python Developer", location: "Thane", date: "31-10-2026", source: "Company Website", status: "Rejected" },
+      { id: 78, company: "Zensar", role: "MIS Executive", location: "Mumbai", date: "31-10-2026", source: "LinkedIn", status: "Offer" },
+      { id: 79, company: "Mphasis", role: "MIS Executive", location: "Nashik", date: "01-11-2026", source: "Company Website", status: "Offer" },
+      { id: 80, company: "Capgemini", role: "MIS Executive", location: "Mumbai", date: "05-11-2026", source: "Naukri", status: "Rejected" },
+      { id: 81, company: "Tech Mahindra", role: "Junior Data Analyst", location: "Hyderabad", date: "05-11-2026", source: "Naukri", status: "Interview" },
+      { id: 82, company: "TCS", role: "SQL Developer", location: "Hyderabad", date: "05-11-2026", source: "Naukri", status: "Applied" },
+      { id: 83, company: "Infosys", role: "Python Developer", location: "Chennai", date: "06-11-2026", source: "Naukri", status: "Interview" },
+      { id: 84, company: "Birlasoft", role: "Python Developer", location: "Bangalore", date: "07-11-2026", source: "Naukri", status: "Interview" },
+      { id: 85, company: "Zensar", role: "Business Analyst", location: "Nagpur", date: "08-11-2026", source: "Naukri", status: "Rejected" },
+      { id: 86, company: "Persistent Systems", role: "MIS Executive", location: "Nashik", date: "09-11-2026", source: "Indeed", status: "Rejected" },
+      { id: 87, company: "Deloitte", role: "Data Analyst", location: "Mumbai", date: "10-11-2026", source: "Indeed", status: "Rejected" },
+      { id: 88, company: "Capgemini", role: "SQL Developer", location: "Pune", date: "10-11-2026", source: "LinkedIn", status: "Applied" },
+      { id: 89, company: "HCL", role: "Junior Data Analyst", location: "Bangalore", date: "10-11-2026", source: "Company Website", status: "Applied" },
+      { id: 90, company: "KPIT Technologies", role: "MIS Executive", location: "Hyderabad", date: "10-11-2026", source: "Internshala", status: "Applied" },
+      { id: 91, company: "Mphasis", role: "Python Developer", location: "Nashik", date: "11-11-2026", source: "Company Website", status: "Interview" },
+      { id: 92, company: "Cognizant", role: "Junior Data Analyst", location: "Hyderabad", date: "13-11-2026", source: "Company Website", status: "Applied" },
+      { id: 93, company: "Capgemini", role: "Junior Data Analyst", location: "Pune", date: "13-11-2026", source: "Indeed", status: "Offer" },
+      { id: 94, company: "KPIT Technologies", role: "Junior Data Analyst", location: "Chennai", date: "14-11-2026", source: "Internshala", status: "Rejected" },
+      { id: 95, company: "TCS", role: "SQL Developer", location: "Thane", date: "14-11-2026", source: "LinkedIn", status: "Applied" },
+      { id: 96, company: "Persistent Systems", role: "Data Analyst", location: "Bangalore", date: "17-11-2026", source: "Internshala", status: "Applied" },
+      { id: 97, company: "Mphasis", role: "Business Analyst", location: "Pune", date: "17-11-2026", source: "Company Website", status: "Rejected" },
+      { id: 98, company: "Mphasis", role: "SQL Developer", location: "Hyderabad", date: "18-11-2026", source: "Naukri", status: "Applied" },
+      { id: 99, company: "Tech Mahindra", role: "Python Developer", location: "Mumbai", date: "18-11-2026", source: "Company Website", status: "Applied" },
+      { id: 100, company: "Accenture", role: "Python Developer", location: "Hyderabad", date: "18-11-2026", source: "Company Website", status: "Interview" }
     ];
-    const roles = [
-      "Data Analyst", "Business Analyst", "SQL Developer", "Power BI Developer",
-      "Junior Data Analyst", "Reporting Analyst", "BI Analyst", "Data Engineer Intern"
-    ];
-    const locations = ["Pune", "Bengaluru", "Mumbai", "Hyderabad", "Chennai", "Noida", "Gurugram", "Remote"];
-    const sources = ["LinkedIn", "Naukri", "Company Portal", "Referral", "Indeed"];
-    const statuses = ["Applied", "Applied", "Applied", "Interview", "Offer", "Rejected"];
-
-    const defaultApps = Array.from({ length: 100 }, (_, i) => {
-      const d = new Date(2026, 0, 1 + (i % 90));
-      return {
-        id: i + 1,
-        company: companies[i % companies.length],
-        role: roles[(i * 3) % roles.length],
-        location: locations[(i * 5) % locations.length],
-        date: d.toISOString().slice(0, 10),
-        source: sources[i % sources.length],
-        status: statuses[(i * 7) % statuses.length]
-      };
-    });
 
     let apps = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultApps;
     let chart = null;
